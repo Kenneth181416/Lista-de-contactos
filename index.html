@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact List</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-icon">
+                <!-- Tu nueva imagen local -->
+                <img src="logo.png" alt="Contact Icon" width="150">
+            </div>
+            <h1>Contact List</h1>
+        </header>
+
+        <form id="contactForm">
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <input type="text" id="name" placeholder="Input your name" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="lastname" placeholder="Input your lastname" required>
+            </div>
+            <div class="form-group">
+                <input type="tel" id="phone" placeholder="Input your phone" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="city" placeholder="Input your city" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="address" placeholder="Input your address" required>
+            </div>
+            
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="gender" value="female" required> Female
+                </label>
+                <label>
+                    <input type="radio" name="gender" value="male" required> Male
+                </label>
+            </div>
+
+            <button type="submit" id="submitBtn">ADD</button>
+        </form>
+
+        <div id="spinner" class="spinner-container" style="display: none;">
+            <div class="loader"></div>
+            <p>Loading database...</p>
+        </div>
+
+        <div class="contacts-container" id="contactsList">
+            <!-- Contact items will be injected here -->
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
