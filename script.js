@@ -13,13 +13,12 @@ const spinner = document.getElementById('spinner');
 // Estado
 let contacts = [];
 
+// Base URL para la API
+const API_URL = '/api/contacts';
+
 // Inicializar la app
-function init() {
-    const storedContacts = localStorage.getItem('contacts');
-    if (storedContacts) {
-        contacts = JSON.parse(storedContacts);
-    }
-    renderContacts();
+async function init() {
+    await fetchContacts();
 }
 
 // Generar ID único
@@ -60,8 +59,26 @@ function renderContacts() {
     });
 }
 
+// Fetch (Obtener) contactos de la API
+async function fetchContacts() {
+    toggleSpinner(true);
+    try {
+        const response = await fetch(API_URL);
+        if (response.ok) {
+            contacts = await response.json();
+            renderContacts();
+        } else {
+            console.error('Error al obtener contactos');
+        }
+    } catch (error) {
+        console.error('Error en la petición:', error);
+    } finally {
+        toggleSpinner(false);
+    }
+}
+
 // Agregar o Actualizar contacto (Create / Update)
-contactForm.addEventListener('submit', function(e) {
+contactForm.addEventListener('submit', async function(e) {
     e.preventDefault();
     
     if (!nameInput.value.trim() || !lastnameInput.value.trim() || !phoneInput.value.trim() || 
@@ -76,6 +93,8 @@ contactForm.addEventListener('submit', function(e) {
         return;
     }
 
+    const editId = editIdInput.value;
+
     const newContact = {
         name: nameInput.value.trim(),
         lastname: lastnameInput.value.trim(),
@@ -85,42 +104,61 @@ contactForm.addEventListener('submit', function(e) {
         gender: selectedGender.value
     };
 
-    const editId = editIdInput.value;
-
     toggleSpinner(true);
     submitBtn.disabled = true;
 
-    setTimeout(() => {
+    try {
         if (editId) {
-            const index = contacts.findIndex(c => c.id === editId);
-            if (index !== -1) {
-                contacts[index] = { ...newContact, id: editId };
+            // Actualizar (PUT)
+            const response = await fetch(`${API_URL}/${editId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newContact)
+            });
+            if (response.ok) {
+                editIdInput.value = '';
+                submitBtn.textContent = 'ADD';
             }
-            editIdInput.value = '';
-            submitBtn.textContent = 'ADD';
         } else {
-            newContact.id = generateId();
-            contacts.push(newContact);
+            // Crear (POST)
+            newContact.id = generateId(); // Asignar un ID en el cliente
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newContact)
+            });
         }
-
-        saveToLocalStorage();
-        renderContacts();
+        
+        // Volver a obtener la lista actualizada de la base de datos
+        await fetchContacts();
         contactForm.reset();
         
+    } catch (error) {
+        console.error('Error al guardar:', error);
+        alert('Hubo un error al guardar el contacto.');
+    } finally {
         toggleSpinner(false);
         submitBtn.disabled = false;
-    }, 1200);
+    }
 });
 
-function deleteContact(id) {
+async function deleteContact(id) {
     if (confirm('¿Estás seguro de que deseas eliminar este contacto?')) {
         toggleSpinner(true);
-        setTimeout(() => {
-            contacts = contacts.filter(c => c.id !== id);
-            saveToLocalStorage();
-            renderContacts();
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+            if (response.ok) {
+                await fetchContacts();
+            } else {
+                alert('Error al eliminar el contacto.');
+            }
+        } catch (error) {
+            console.error('Error al eliminar:', error);
+        } finally {
             toggleSpinner(false);
-        }, 800);
+        }
     }
 }
 
@@ -141,10 +179,6 @@ function editContact(id) {
         
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-}
-
-function saveToLocalStorage() {
-    localStorage.setItem('contacts', JSON.stringify(contacts));
 }
 
 init();
